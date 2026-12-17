@@ -133,36 +133,10 @@ const PROJECTS = [
     description:
       'Conducted statistical profiling, missing-value imputation (median age 28.0, dropping 77.1% null Cabin column), Pearson correlation analysis, and Matplotlib visual diagnostics on the Titanic manifest.',
     impact:
-      'Quantified survival drivers—female survival (74.20%) nearly quadrupled male survival (18.89%), and 1st Class passengers survived at 62.96% vs. 24.24% in 3rd Class—guiding feature engineering (FamilySize, np.log1p(Fare)).',
+      'Quantified survival drivers—female survival (74.20%) nearly quadrupled male survival (18.89%), and 1st Class passengers survived at 62.96% vs. 24.24% in 3rd Class—supporting more informative family-size and fare features.',
     github: 'https://github.com/AmrRamadan01092/Titanic-EDA-Python',
     architecture: {
-      badge: 'PYTHON DATA SCIENCE PIPELINE',
-      pipeline: ['891 Rows', 'Median Imputation', 'Correlation Matrix', 'Feature Engineering'],
-      metrics: [
-        { value: '891 Rows', label: 'Dataset Profiling' },
-        { value: 'r = +0.543', label: 'Gender Correlation' },
-        { value: '28.0 Yrs', label: 'Median Imputation' },
-        { value: '74.2% vs 18.9%', label: 'Survival Gap' }
-      ],
-      snippet: "df['FamilySize'] = df['SibSp'] + df['Parch'] + 1; df['LogFare'] = np.log1p(df['Fare'])",
-      specs: [
-        {
-          title: 'Data Cleaning & Imputation',
-          items: [
-            'Imputed 177 missing Age values using median (28.0 yrs) to preserve distribution',
-            'Dropped Cabin feature due to 77.1% sparsity and imputed Embarked mode',
-            'Applied log1p transform on skewed Fare distribution for modeling stability'
-          ]
-        },
-        {
-          title: 'Statistical & Visual Findings',
-          items: [
-            'Overall survival rate: 38.38% across 891 passenger records',
-            'Female survival (74.20%) vs. Male survival (18.89%) — Pearson r = +0.543',
-            '1st Class survival (62.96%) vs. 3rd Class survival (24.24%)'
-          ]
-        }
-      ]
+      badge: 'PYTHON DATA SCIENCE PIPELINE'
     }
   },
   {
@@ -176,36 +150,10 @@ const PROJECTS = [
     description:
       'Engineered an end-to-end Deep Learning & Computer Vision system with stratified 80/10/10 splitting, ASL-safe augmentation (no horizontal flips), two-stage transfer learning, OpenCV live webcam inference, and a Gradio web UI.',
     impact:
-      'Delivers low-latency, real-time sign-to-text translation with probability smoothing (deque(maxlen=6)) on standard CPU webcams for accessibility applications.',
+      'Delivers low-latency, real-time sign-to-text translation with temporal probability smoothing on standard CPU webcams for accessibility applications.',
     github: 'https://github.com/AmrRamadan01092/Real-Time-ASL-Recognition',
     architecture: {
-      badge: 'COMPUTER VISION & TFLITE ARCHITECTURE',
-      pipeline: ['36 Classes (0-9, a-z)', 'MobileNetV2', 'MediaPipe 21 Landmarks', 'TFLite Live FPS'],
-      metrics: [
-        { value: '36 Classes', label: 'Digits 0-9 & A-Z' },
-        { value: '80 / 10 / 10', label: 'Stratified Split' },
-        { value: '21 Points', label: 'Hand Landmarks' },
-        { value: 'maxlen=6', label: 'Deque Smoothing' }
-      ],
-      snippet: 'probs_buffer = deque(maxlen=6) # Temporal smoothing over TFLite MobileNetV2 logits',
-      specs: [
-        {
-          title: 'Training & Augmentation Strategy',
-          items: [
-            'Two-stage MobileNetV2 transfer learning (frozen base -> fine-tuned top blocks)',
-            'Stratified 80/10/10 train/validation/test dataset split across 36 classes',
-            'ASL-safe geometric & photometric augmentation (strictly avoiding horizontal flips)'
-          ]
-        },
-        {
-          title: 'Real-Time Inference Deployment',
-          items: [
-            'MediaPipe 21-keypoint hand bounding & landmark extraction via OpenCV',
-            'Exported quantized TFLite graph for low-latency CPU webcam FPS',
-            'Temporal smoothing with deque(maxlen=6) + interactive Gradio web interface'
-          ]
-        }
-      ]
+      badge: 'COMPUTER VISION & TFLITE ARCHITECTURE'
     }
   }
 ];
@@ -755,7 +703,7 @@ function observeReveals() {
 
       const thumbsHtml =
         total > 1
-          ? `<div class="modal-thumbs">
+          ? `<div class="modal-thumbnails">
               ${images
                 .map(
                   (img, idx) => `
@@ -783,32 +731,9 @@ function observeReveals() {
 
     if (project.architecture) {
       const arch = project.architecture;
-      const stagesHtml = arch.pipeline
-        .map((stage, idx) => {
-          const arrow = idx < arch.pipeline.length - 1 ? '<span class="arch-arrow" aria-hidden="true">&rarr;</span>' : '';
-          return `<div class="arch-stage-box"><strong>Stage 0${idx + 1}</strong><span>${escapeHtml(stage)}</span></div>${arrow}`;
-        })
-        .join('');
-
-      const specsHtml = arch.specs
-        .map(
-          (spec) => `
-          <div class="arch-spec-card">
-            <h4>${escapeHtml(spec.title)}</h4>
-            <ul>${spec.items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
-          </div>
-        `
-        )
-        .join('');
-
       modalBody.innerHTML = `
         <div class="modal-gallery-stage">
           <div class="svg-preview-wrapper">${buildSvgVisual(project.id)}</div>
-        </div>
-        <div class="arch-modal-grid">
-          <div class="arch-modal-pipeline">${stagesHtml}</div>
-          <div class="arch-modal-specs">${specsHtml}</div>
-          <div class="modal-code-block"><code>${escapeHtml(arch.snippet)}</code></div>
         </div>
         ${caseStudyHtml}
       `;
@@ -906,12 +831,57 @@ function observeReveals() {
   });
 })();
 
+/* ========================================================================
+   CV Preview Modal
+   ======================================================================== */
+(function initCvModal() {
+  const modal = document.getElementById('cv-modal');
+  const closeBtn = document.getElementById('cv-modal-close-btn');
+  const openTriggers = document.querySelectorAll('[data-open-cv]');
+  if (!modal || !closeBtn || openTriggers.length === 0) return;
+
+  let returnFocusTo = null;
+
+  function openModal(trigger) {
+    returnFocusTo = trigger;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    closeBtn.focus();
+  }
+
+  function closeModal() {
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    if (returnFocusTo) returnFocusTo.focus();
+    returnFocusTo = null;
+  }
+
+  openTriggers.forEach((trigger) => {
+    trigger.addEventListener('click', (e) => {
+      e.preventDefault();
+      openModal(trigger);
+    });
+  });
+
+  modal.addEventListener('click', (e) => {
+    if (e.target.hasAttribute('data-close-cv') || e.target.closest('#cv-modal-close-btn')) {
+      closeModal();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!modal.hidden && e.key === 'Escape') closeModal();
+  });
+})();
+
 /* ==========================================================================
    8. 2-Column Contact Form, One-Click Copy Email & Toast Notification
    ========================================================================== */
 (function initContactAndToast() {
   const form = document.getElementById('contact-form');
   const copyBtn = document.getElementById('copy-email-btn');
+  const submitBtn = document.getElementById('contact-submit-btn');
+  const fallbackEl = document.getElementById('contact-fallback');
   const toastEl = document.getElementById('toast');
   const toastMsg = document.getElementById('toast-message');
   const yearEl = document.getElementById('current-year');
@@ -948,18 +918,41 @@ function observeReveals() {
   }
 
   if (form) {
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const name = document.getElementById('sender-name').value.trim();
-      const email = document.getElementById('sender-email').value.trim();
-      const subject = document.getElementById('message-subject').value.trim();
-      const message = document.getElementById('message-body').value.trim();
+      if (!form.reportValidity()) return;
 
-      const body = `Hello Amr,\n\n${message}\n\n---\nFrom: ${name}\nReply Email: ${email}`;
-      const mailtoUrl = `mailto:amrramadan01092@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      const submitLabel = submitBtn ? submitBtn.querySelector('span') : null;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.setAttribute('aria-busy', 'true');
+      }
+      if (submitLabel) submitLabel.textContent = 'Sending...';
+      if (fallbackEl) fallbackEl.hidden = true;
 
-      window.location.href = mailtoUrl;
-      showToast('Opening your email app with pre-filled message!');
+      try {
+        const response = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(form)
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || 'Unable to send message.');
+        }
+
+        form.reset();
+        showToast("Message sent successfully! I'll get back to you soon.");
+      } catch (error) {
+        if (fallbackEl) fallbackEl.hidden = false;
+        showToast('Unable to send your message. Please use the email link below.');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.removeAttribute('aria-busy');
+        }
+        if (submitLabel) submitLabel.textContent = 'Send Message';
+      }
     });
   }
 
@@ -974,6 +967,32 @@ function observeReveals() {
       }
     });
   }
+})();
+
+/* ========================================================================
+   Scroll Progress Bar
+   ======================================================================== */
+(function initScrollProgress() {
+  const progressFill = document.getElementById('scroll-progress-fill');
+  if (!progressFill) return;
+
+  let framePending = false;
+  function updateProgress() {
+    const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = scrollableHeight > 0 ? window.scrollY / scrollableHeight : 0;
+    progressFill.style.transform = `scaleX(${Math.min(1, Math.max(0, progress))})`;
+    framePending = false;
+  }
+
+  function scheduleUpdate() {
+    if (framePending) return;
+    framePending = true;
+    window.requestAnimationFrame(updateProgress);
+  }
+
+  window.addEventListener('scroll', scheduleUpdate, { passive: true });
+  window.addEventListener('resize', scheduleUpdate);
+  updateProgress();
 })();
 
 /* ==========================================================================
@@ -997,4 +1016,68 @@ function observeReveals() {
       behavior: reducedMotion ? 'auto' : 'smooth'
     });
   });
+})();
+
+/* ========================================================================
+   First-Visit Portfolio Preloader
+   ======================================================================== */
+(function initPortfolioPreloader() {
+  const preloader = document.getElementById('portfolio-preloader');
+  const progressRing = document.getElementById('preloader-progress-ring');
+  const progressOrbit = document.querySelector('.preloader-orbit');
+  const percentLabel = document.getElementById('preloader-percent');
+  const statusLabel = document.getElementById('preloader-status');
+  if (!preloader || !progressRing || !progressOrbit || !percentLabel || !statusLabel) return;
+
+  let alreadyLoaded = false;
+  try {
+    alreadyLoaded = sessionStorage.getItem('amr_portfolio_loaded') === 'true';
+    if (!alreadyLoaded) sessionStorage.setItem('amr_portfolio_loaded', 'true');
+  } catch {
+    // Continue with the splash if session storage is unavailable.
+  }
+
+  if (alreadyLoaded) {
+    preloader.hidden = true;
+    preloader.setAttribute('aria-hidden', 'true');
+    return;
+  }
+
+  const previousOverflow = document.body.style.overflow;
+  document.body.style.overflow = 'hidden';
+
+  const duration = 2800;
+  const circumference = 2 * Math.PI * 90;
+  const startTime = performance.now();
+
+  function updateProgress(now) {
+    const progress = Math.min(1, (now - startTime) / duration);
+    const percent = Math.round(progress * 100);
+    progressRing.style.strokeDashoffset = String(circumference * (1 - progress));
+    progressOrbit.setAttribute('aria-valuenow', String(percent));
+    percentLabel.textContent = `${percent}%`;
+
+    if (percent <= 35) {
+      statusLabel.textContent = 'Querying Data Models...';
+    } else if (percent <= 75) {
+      statusLabel.textContent = 'Compiling DAX & BI Visuals...';
+    } else {
+      statusLabel.textContent = 'Launching Portfolio...';
+    }
+
+    if (progress < 1) {
+      requestAnimationFrame(updateProgress);
+      return;
+    }
+
+    preloader.classList.add('is-fading');
+    window.setTimeout(() => {
+      preloader.hidden = true;
+      preloader.style.visibility = 'hidden';
+      preloader.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = previousOverflow;
+    }, 550);
+  }
+
+  requestAnimationFrame(updateProgress);
 })();

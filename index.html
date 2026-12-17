@@ -24,6 +24,14 @@
   <meta name="twitter:description" content="Transforming raw, complex datasets into interactive Power BI dashboards, normalized SQL data warehouses, and actionable business insights." />
   <meta name="twitter:image" content="./Assets/MedCore/Executive%20%26%20Operations%20Overview.png" />
 
+  <script>
+    try {
+      if (sessionStorage.getItem('amr_portfolio_loaded') === 'true') {
+        document.documentElement.classList.add('portfolio-session-loaded');
+      }
+    } catch {}
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -31,6 +39,30 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <div id="portfolio-preloader" class="portfolio-preloader" role="status" aria-live="polite" aria-label="Loading Amr Ramadan's portfolio">
+    <div class="preloader-card">
+      <div class="preloader-orbit" role="progressbar" aria-label="Portfolio loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <svg class="preloader-progress-ring" viewBox="0 0 190 190" aria-hidden="true">
+          <defs>
+            <linearGradient id="preloader-ring-gradient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#38bdf8"></stop>
+              <stop offset="100%" stop-color="#34d399"></stop>
+            </linearGradient>
+          </defs>
+          <circle class="preloader-ring-track" cx="95" cy="95" r="90"></circle>
+          <circle id="preloader-progress-ring" class="preloader-ring-value" cx="95" cy="95" r="90"></circle>
+        </svg>
+        <div class="preloader-orbital-ring" aria-hidden="true"></div>
+        <div class="preloader-core">
+          <span class="preloader-monogram">AR</span>
+          <span id="preloader-percent" class="preloader-percent">0%</span>
+        </div>
+      </div>
+      <h1 class="preloader-name">Amr Ramadan</h1>
+      <p id="preloader-status" class="preloader-status">Querying Data Models...</p>
+    </div>
+  </div>
+
   <!-- Background Ambient Glows -->
   <div class="bg-ambient" aria-hidden="true">
     <div class="ambient-orb orb-1"></div>
@@ -40,6 +72,9 @@
 
   <!-- Sticky Glassmorphism Navigation -->
   <header class="navbar" id="navbar">
+    <div class="scroll-progress" aria-hidden="true">
+      <span id="scroll-progress-fill"></span>
+    </div>
     <div class="container nav-container">
       <a href="#home" class="nav-brand" aria-label="Amr Ramadan Home">
         <span class="brand-mark" aria-hidden="true">AR</span>
@@ -73,7 +108,7 @@
           </svg>
         </button>
 
-        <a href="./Assets/Amr_Ramadan_Data_Analyst_CV.pdf" download class="btn btn-sm btn-primary nav-cv-btn">
+        <a href="./Assets/Amr_Ramadan_Data_Analyst_CV.pdf" download class="btn btn-sm btn-primary nav-cv-btn" data-open-cv>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
             <polyline points="7 10 12 15 17 10"></polyline>
@@ -136,7 +171,7 @@
                 <polyline points="12 5 19 12 12 19"></polyline>
               </svg>
             </a>
-            <a href="./Assets/Amr_Ramadan_Data_Analyst_CV.pdf" download class="btn btn-secondary">
+            <a href="./Assets/Amr_Ramadan_Data_Analyst_CV.pdf" download class="btn btn-secondary" data-open-cv>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="7 10 12 15 17 10"></polyline>
@@ -695,6 +730,8 @@
 
           <!-- Right Column: Send a Message Form -->
           <form id="contact-form" class="glass-card contact-form reveal">
+            <input type="hidden" name="access_key" value="0e198ed4-4dc9-4ffc-a912-3bc2943dc8f5" />
+            <input type="hidden" name="subject" value="New Portfolio Message from Amr Ramadan Site" />
             <h3>Send a Message</h3>
 
             <div class="form-row">
@@ -710,7 +747,7 @@
 
             <div class="form-group">
               <label for="message-subject">Subject</label>
-              <input type="text" id="message-subject" name="subject" placeholder="Data Analyst / BI Opportunity" required />
+              <input type="text" id="message-subject" name="inquiry_subject" placeholder="Data Analyst / BI Opportunity" required />
             </div>
 
             <div class="form-group">
@@ -719,7 +756,7 @@
             </div>
 
             <div class="form-actions">
-              <button type="submit" class="btn btn-primary btn-full">
+              <button id="contact-submit-btn" type="submit" class="btn btn-primary btn-full">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <line x1="22" y1="2" x2="11" y2="13"></line>
                   <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
@@ -727,6 +764,9 @@
                 <span>Send Message</span>
               </button>
             </div>
+            <p id="contact-fallback" class="contact-fallback" hidden>
+              Having trouble sending? <a href="mailto:amrramadan01092@gmail.com">Email me directly</a>.
+            </p>
           </form>
         </div>
       </div>
@@ -753,7 +793,7 @@
     </div>
   </footer>
 
-  <!-- Interactive Case Study Lightbox & Architecture Modal -->
+  <!-- Interactive Case Study Lightbox Modal -->
   <div id="project-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
     <div class="modal-backdrop" data-close-modal></div>
     <div class="modal-dialog glass-card">
@@ -786,6 +826,24 @@
           </svg>
         </a>
       </div>
+    </div>
+  </div>
+
+  <!-- CV Preview Modal -->
+  <div id="cv-modal" class="modal cv-modal" role="dialog" aria-modal="true" aria-labelledby="cv-modal-title" hidden>
+    <div class="modal-backdrop" data-close-cv></div>
+    <div class="modal-dialog glass-card cv-modal-dialog">
+      <div class="modal-header cv-modal-header">
+        <div class="modal-header-info">
+          <h3 id="cv-modal-title" class="modal-title">CV Preview</h3>
+        </div>
+        <div class="cv-modal-actions">
+          <a href="./Assets/Amr_Ramadan_Data_Analyst_CV.pdf" download="Amr_Ramadan_Data_Analyst_CV.pdf" class="btn btn-sm btn-primary">Download PDF</a>
+          <a href="./Assets/Amr_Ramadan_Data_Analyst_CV.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-secondary">Open in New Tab</a>
+          <button id="cv-modal-close-btn" class="icon-btn modal-close" type="button" aria-label="Close CV preview">&times;</button>
+        </div>
+      </div>
+      <iframe class="cv-preview-frame" src="./Assets/Amr_Ramadan_Data_Analyst_CV.pdf" title="Amr Ramadan Data Analyst CV"></iframe>
     </div>
   </div>
 
